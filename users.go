@@ -1,11 +1,13 @@
 package main
 
 import (
+	"net/http"
+
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func getUser(db *pgxpool.Pool) gin.HandlerFunc {
+func getUsers(db *pgxpool.Pool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		rows, err := db.Query(
 			c.Request.Context(),
@@ -22,17 +24,17 @@ func getUser(db *pgxpool.Pool) gin.HandlerFunc {
 		users := []User{}
 
 		for rows.Next() {
-			var u users
+			var u User
 
 			if err := rows.Scan(&u.ID, &u.Name, &u.Email, &u.Role, &u.CreatedAt); err != nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 				return
 			}
+			users = append(users, u)
 		}
-		users = append(users, u)
 
 		if err := rows.Err(); err != nil {
-			c.JSON(http.SatusIntervalServerError, gin.H{"error": err.Error()})
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
 
