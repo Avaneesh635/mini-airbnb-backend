@@ -7,9 +7,10 @@ func main() {
 	defer db.Close()
 
 	createTables(db)
+
 	r := gin.Default()
-	r.POST("/users", createUser(db))
+	r.POST("/auth/register", register(db))
+	r.GET("/users", getUsers(db))
 
 	r.Run(":8080")
-
 }
