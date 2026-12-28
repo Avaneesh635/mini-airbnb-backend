@@ -13,6 +13,7 @@ func main() {
 	r.POST("/auth/login", login(db))
 	r.GET("/users", authMiddleware(), requireRole(db, "admin"), getUsers(db))
 	r.GET("/me", authMiddleware(), getMe(db))
+	r.PATCH("/users/:id/role", authMiddleware(), requireRole(db, "admin"), updateUserRole(db))
 
 	r.Run(":8080")
 }

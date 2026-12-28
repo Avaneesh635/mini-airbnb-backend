@@ -72,7 +72,7 @@ func authMiddleware() gin.HandlerFunc {
 	}
 }
 
-func requiresRole(db *pgxpool.Pool, requireRole string) gin.HandlerFunc {
+func requireRole(db *pgxpool.Pool, requireRole string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		callerID := c.GetInt("user_id")
 
