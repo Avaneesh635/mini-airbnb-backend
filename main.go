@@ -10,8 +10,9 @@ func main() {
 
 	r := gin.Default()
 	r.POST("/auth/register", register(db))
-	r.GET("/users", getUsers(db))
 	r.POST("/auth/login", login(db))
+	r.GET("/users", getUsers(db))
+	r.GET("/me", authMiddleware(), getMe(db))
 
 	r.Run(":8080")
 }

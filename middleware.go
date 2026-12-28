@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"net/http"
 	"os"
 	"strings"
@@ -8,10 +9,9 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	"github.com/gin-gonic/gin"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func authMiddleware(db *pgxpool.Pool) gin.HandlerFunc {
+func authMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 
 		header := c.GetHeader("Authorization")
@@ -46,5 +46,25 @@ func authMiddleware(db *pgxpool.Pool) gin.HandlerFunc {
 			return
 		}
 
+		claims, ok := token.Claims.(jwt.MapClaims)
+		if !ok {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+				"error": "invalid token claims"})
+			return
+		}
+
+		userID, idOK := claims["user_id"].(float64)
+		role, roleOK := claims["role"].(string)
+
+		if !idOK || userID < 1 || userID > math.MaxInt32 || userID != float64(int(userID)) ||
+			!roleOK || role == "" {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
+				"error": "invalid token claims"})
+			return
+		}
+
+		c.Set("user_id", int(userID))
+		c.Set("role", role)
+		c.Next()
 	}
 }
