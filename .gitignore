@@ -1,1 +1,7 @@
+# Local environment files
 .env
+.env.*
+
+
+# Compiled Go executable
+/mini-airbnb

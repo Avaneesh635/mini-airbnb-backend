@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mini-airbnb
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mini-airbnb
+  template:
+    metadata:
+      labels:
+        app: mini-airbnb
+    spec:
+      containers:
+        - name: api
+          image: mini-airbnb:dev
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: mini-airbnb-config
