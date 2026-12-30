@@ -12,22 +12,22 @@ import (
 func connectRedis() (*redis.Client, error) {
 	url := os.Getenv("REDIS_URL")
 	if url == "" {
-		return nil, errors.New("Redis_Url is missing")
+		return nil, errors.New("Missing uredis url")
 	}
 
-	options, err := redis.ParseURL(url)
+	parse, err := redis.ParseURL(url)
 	if err != nil {
-		return nil, errors.New("Redis_Url is invalid")
+		return nil, errors.New("Invalid url")
 	}
 
-	client := redis.NewClient(options)
+	client := redis.NewClient(parse)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := client.Ping(ctx).Err(); err != nil {
 		client.Close()
-		return nil, errors.New("unable to ping Redis")
+		return nil, errors.New("Unable to ping redis")
 	}
 	return client, nil
 }
