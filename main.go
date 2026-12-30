@@ -1,10 +1,21 @@
 package main
 
-import "github.com/gin-gonic/gin"
+import (
+	"log"
+
+	"github.com/gin-gonic/gin"
+)
 
 func main() {
 	db := connectDB()
 	defer db.Close()
+
+	redisClient, err := connectRedis()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer redisClient.Close()
+	log.Println("connected to Redis")
 
 	createTables(db)
 
