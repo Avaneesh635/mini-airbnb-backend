@@ -20,8 +20,13 @@ func main() {
 	createTables(db)
 
 	r := gin.Default()
+
+	if err := r.SetTrustedProxies(nil); err != nil {
+		log.Fatal(err)
+	}
+
 	r.POST("/auth/register", register(db))
-	r.POST("/auth/login", login(db))
+	r.POST("/auth/login", loginLimit(redisClient), login(db))
 	r.GET("/users", authMiddleware(), requireRole(db, "admin"), getUsers(db))
 	r.GET("/me", authMiddleware(), getMe(db))
 	r.PATCH("/users/:id/role", authMiddleware(), requireRole(db, "admin"), updateUserRole(db))
